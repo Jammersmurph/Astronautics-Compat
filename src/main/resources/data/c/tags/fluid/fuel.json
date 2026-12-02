@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:lava",
+    {"id": "astronautics:bioethanol", "required": false},
+    {"id": "astronautics:methanol", "required": false},
+    {"id": "astronautics:gasoline", "required": false},
+    {"id": "astronautics:kerosene", "required": false},
+    {"id": "astronautics:hydrogen", "required": false}
+  ]
+}

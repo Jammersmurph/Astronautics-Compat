@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "astronautics:oxygen", "required": false},
+    {"id": "astronautics:oxygen_flowing", "required": false},
+    {"id": "create_submarine:oxygen", "required": false},
+    {"id": "create_submarine:flowing_oxygen", "required": false},
+    {"id": "create_submarine:oxygen_flowing", "required": false}
+  ]
+}

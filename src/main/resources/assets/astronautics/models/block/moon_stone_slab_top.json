@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": { "bottom": "astronautics:block/moon_stone", "side": "astronautics:block/moon_stone", "top": "astronautics:block/moon_stone" }
-}

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.jammersmurph.astronauticscompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.jammersmurph.astronauticscompat.CompatMixinPlugin",
+  "mixins": [
+    "CompressorMixin", "DistributorMixin", "DistributorBlockMixin",
+    "CompressorBlockMixin", "MachineBlockMixin", "ContainerDropsMixin",
+    "FuelMixin", "GalaxyLoaderMixin", "GalaxyPatchAccessor",
+    "AdvancementMixin", "FxntJetpackSpaceMixin", "PropulsionSpaceForceMixin",
+    "SpaceChunkMixin", "OxygenStorageMixin", "OxygenTankItemMixin"
+  ],
+  "client": ["HandleOnlyMixin"],
+  "injectors": {"defaultRequire": 1}
+}

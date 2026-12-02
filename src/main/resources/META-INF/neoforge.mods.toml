@@ -1,63 +1,34 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="PolyForm Shield License 1.0.0"
-issueTrackerURL="https://github.com/encdata/Astronautics/issues"
-
-[[mixins]]
-config="astronautics.mixins.json"
 
 [[mods]]
-modId="astronautics"
-version="${mod_version}"
-displayName="Astronautics"
-authors="EncData, h0zom, mrlemonhog, banyadm"
-description='''An addon for Create: Simulated or Aeronautics.'''
+modId="astronautics_compat"
+version="0.1.0"
+displayName="Astronautics Compat"
+authors="Jammersmurph"
+description='''Unofficial compatibility and gameplay patches for official Astronautics 0.3.'''
 
-[[dependencies.astronautics]]
+[[mixins]]
+config="astronautics_compat.mixins.json"
+
+[[dependencies.astronautics_compat]]
 modId="neoforge"
 type="required"
-versionRange="[21.1,)"
+versionRange="[21.1.265,)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.astronautics]]
+[[dependencies.astronautics_compat]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1,1.22)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.astronautics]]
-modId="aeronautics"
+[[dependencies.astronautics_compat]]
+modId="astronautics"
 type="required"
-versionRange="${aeronautics_mod_version_range}"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies.astronautics]]
-modId="sable"
-type="required"
-versionRange="[2.0.6,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.astronautics]]
-modId="dimensional_sable"
-type="required"
-versionRange="[1.1.0,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.astronautics]]
-modId="veil"
-type="required"
-versionRange="[4.1.4,)"
-ordering="AFTER"
-side="CLIENT"
-
-[[dependencies.astronautics]]
-modId="panelworks"
-type="required"
-versionRange="[1.0,2.0)"
+versionRange="[0.3]"
 ordering="AFTER"
 side="BOTH"

@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "astronautics:item/oxygen_tank_empty" }
-}

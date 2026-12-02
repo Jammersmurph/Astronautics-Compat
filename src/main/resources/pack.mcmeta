@@ -1,7 +1,1 @@
-{
-  "pack": {
-    "description": "Astronautics resources",
-    "pack_format": 34
-  }
-}
-
+{"pack":{"pack_format":34,"description":"Astronautics Compat resources"}}
