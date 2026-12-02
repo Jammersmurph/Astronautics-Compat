@@ -5,4 +5,13 @@ out/
 *.ipr
 *.iws
 *.iml
-
+dev.local.properties
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+logs/
+crash-reports/
+.mixin.out/
+*.hprof
+hs_err_pid*.log

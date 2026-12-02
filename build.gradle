@@ -37,11 +37,14 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
+
+    addModdingDependenciesTo sourceSets.test
 }
 
 sourceSets.main.resources.srcDir('src/generated/resources')
 
 repositories {
+    mavenCentral()
     exclusiveContent {
         forRepository {
             maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
@@ -68,7 +71,10 @@ repositories {
 
 
 dependencies {
-    jarJar(implementation('com.github.encdata:Panelworks:Release'))
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    jarJar(implementation("com.github.encdata:Panelworks:${panelworks_version}"))
 
     compileOnly "maven.modrinth:3KUWeVhG:dzQ4eH6T"
     runtimeOnly "maven.modrinth:3KUWeVhG:dzQ4eH6T"
@@ -98,12 +104,12 @@ dependencies {
     compileOnly "maven.modrinth:aero_cam_sync:1.4.0"
 }
 
-configurations.configureEach {
-    resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'
-}
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -171,3 +177,17 @@ tasks.named('jar', Jar) {
         attributes('Implementation-Version': project.version)
     }
 }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+// Stage only the distributable mod, never dependency, source, or development jars.
+tasks.register('stageRelease', Sync) {
+    dependsOn tasks.named('build')
+    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    into layout.buildDirectory.dir('release')
+}
+
+apply from: 'gradle/modpack.gradle'

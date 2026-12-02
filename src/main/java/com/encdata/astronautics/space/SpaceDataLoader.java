@@ -19,6 +19,10 @@ import java.util.Map;
 
 public final class SpaceDataLoader extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
+    // A base definition must exist before equal-priority merge patches are applied.
+    static final Comparator<Patch> PATCH_ORDER = Comparator.comparingInt(Patch::priority)
+            .thenComparing(patch -> patch.mode().equals("merge"))
+            .thenComparing(patch -> patch.path().toString());
     public static final SpaceDataLoader INSTANCE = new SpaceDataLoader();
 
     private SpaceDataLoader() {
@@ -48,34 +52,32 @@ public final class SpaceDataLoader extends SimpleJsonResourceReloadListener {
             }
         }
 
-        patches.sort(Comparator.comparingInt(Patch::priority)
-                .thenComparing(Patch::mode)
-                .thenComparing(patch -> patch.path().toString()));
+        patches.sort(PATCH_ORDER);
         Map<ResourceLocation, JsonObject> definitions = new HashMap<>();
-        for (Patch patch : patches) {
-            if (patch.mode().equals("replace")) {
-                definitions.put(patch.id(), patch.document());
-            } else {
-                JsonObject existing = definitions.get(patch.id());
-                if (existing == null) {
-                    Astronautics.LOGGER.error("Cannot merge galaxy {} from {} because that galaxy is not defined",
-                            patch.id(), patch.path());
-                    return;
-                }
-                definitions.put(patch.id(), mergeObjects(existing, patch.document()));
-            }
-
-            JsonObject definition = definitions.get(patch.id());
-            for (String id : patch.removals()) {
-                if (!removeCelestial(definition, id)) {
-                    Astronautics.LOGGER.warn("Could not remove celestial body {} from galaxy {} in {} because it was not found",
-                            id, patch.id(), patch.path());
-                }
-            }
-        }
-
         Map<ResourceLocation, GalaxyData> loaded = new HashMap<>();
         try {
+            for (Patch patch : patches) {
+                if (patch.mode().equals("replace")) {
+                    definitions.put(patch.id(), patch.document());
+                } else {
+                    JsonObject existing = definitions.get(patch.id());
+                    if (existing == null) {
+                        Astronautics.LOGGER.error("Cannot merge galaxy {} from {} because that galaxy is not defined",
+                                patch.id(), patch.path());
+                        return;
+                    }
+                    definitions.put(patch.id(), mergeObjects(existing, patch.document()));
+                }
+
+                JsonObject definition = definitions.get(patch.id());
+                for (String id : patch.removals()) {
+                    if (!removeCelestial(definition, id)) {
+                        Astronautics.LOGGER.warn("Could not remove celestial body {} from galaxy {} in {} because it was not found",
+                                id, patch.id(), patch.path());
+                    }
+                }
+            }
+
             for (Map.Entry<ResourceLocation, JsonObject> entry : definitions.entrySet()) {
                 GalaxyData galaxy = GalaxyData.decode(entry.getValue());
                 if (!galaxy.id().equals(entry.getKey())) {
@@ -93,7 +95,7 @@ public final class SpaceDataLoader extends SimpleJsonResourceReloadListener {
         Astronautics.LOGGER.info("Loaded {} Astronautics galaxies", loaded.size());
     }
 
-    private static JsonObject mergeObjects(JsonObject base, JsonObject patch) {
+    static JsonObject mergeObjects(JsonObject base, JsonObject patch) {
         JsonObject result = base.deepCopy();
         for (Map.Entry<String, JsonElement> entry : patch.entrySet()) {
             String key = entry.getKey();
@@ -194,6 +196,6 @@ public final class SpaceDataLoader extends SimpleJsonResourceReloadListener {
         return "Astronautics galaxies";
     }
 
-    private record Patch(ResourceLocation path, ResourceLocation id, String mode, int priority,
-                         JsonObject document, List<String> removals) {}
+    record Patch(ResourceLocation path, ResourceLocation id, String mode, int priority,
+                 JsonObject document, List<String> removals) {}
 }

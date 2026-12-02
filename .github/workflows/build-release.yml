@@ -1,0 +1,84 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+      - name: Check, test, and build distributable
+        run: bash ./gradlew --no-daemon --stacktrace stageRelease
+      - name: Check local development tooling
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: Checksum distributable
+        working-directory: build/release
+        run: sha256sum -- *.jar > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: astronautics-${{ github.sha }}
+          path: build/release/*
+          if-no-files-found: error
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/reports/tests/
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    # Pull requests and other branches can never publish releases.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Do not cancel older pushes: every successful push gets its own release.
+    concurrency:
+      group: release-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: astronautics-${{ github.sha }}
+          path: release
+      - name: Publish JAR and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          BUILD: ${{ github.run_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check SHA256SUMS
+          tag="${BRANCH}-build-${BUILD}-${COMMIT:0:7}"
+          args=(--target "$COMMIT" --title "Astronautics ${BRANCH} build ${BUILD}" --notes "Automatic build of ${COMMIT} from ${BRANCH}. Requires Minecraft 1.21.1 and NeoForge. See the README for dependencies.")
+          if [[ "$BRANCH" == dev ]]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+          # Re-running a successful workflow updates the same release.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" ./*.jar SHA256SUMS --clobber
+          else
+            gh release create "$tag" ./*.jar SHA256SUMS "${args[@]}"
+          fi

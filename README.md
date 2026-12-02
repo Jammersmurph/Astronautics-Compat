@@ -1,0 +1,126 @@
+# Astronautics
+
+A Minecraft **1.21.1 / NeoForge** spaceflight addon for Create and
+Aeronautics/Simulated: large-coordinate space, ship physics, planetary travel,
+reentry, oxygen systems, and celestial rendering.
+
+This fork builds on [encdata/Astronautics](https://github.com/encdata/Astronautics).
+See [LICENSE.md](LICENSE.md) for the PolyForm Shield license and its restrictions.
+
+## Releases
+
+[Download builds](https://github.com/Jammersmurph/Astronautics/releases).
+
+| Push to | Result after checks pass |
+| --- | --- |
+| `main` | New public, stable GitHub release |
+| `dev` | New public **prerelease**, never marked latest |
+| Other branches / pull requests | No releases |
+
+Each release has a unique `<branch>-build-<run>-<commit>` tag and includes only
+the distributable mod JAR and `SHA256SUMS`. Rerunning a workflow updates the same
+release. Pull requests targeting `main` or `dev` run checks without publishing.
+The workflow uses the repository's built-in `GITHUB_TOKEN`; no personal token
+or manual version tag is required. GitHub Actions must be enabled.
+
+Install the mod alongside compatible Create, Aeronautics/Simulated, and Sable;
+Veil is required on the client. Panelworks, Dimensional Sable, and FancyTabSections
+are embedded in the built JAR. Minecraft/modpack dependencies are **not** bundled
+into release artifacts.
+
+## Build and test
+
+Requires **JDK 21** and **Python 3.11+** for local pack tooling. Gradle and the
+NeoForge development libraries/sources are downloaded by the Gradle wrapper.
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk  # adjust for your machine
+bash ./gradlew stageRelease
+python3 -m unittest discover -s tools/tests -v
+```
+
+The distributable is staged in `build/release/`. `stageRelease` runs the full
+build, JUnit regression tests, and JSON/block-loot validation first.
+
+Import the repository as a Gradle project in your IDE to browse NeoForge/Minecraft
+sources and debug. Basic dependency-only development runs are also available:
+
+```sh
+bash ./gradlew runClient
+bash ./gradlew runServer
+```
+
+Dedicated-server use requires accepting Minecraft's EULA yourself.
+
+## Test with your actual Prism modpack
+
+The isolated pack run uses **the pack's JARs**, not extra copies of the Maven
+development dependencies. This preserves the pack's actual Aeronautics, Create,
+Sable, optimization mods, and nested dependencies. NeoForge is pinned to
+**21.1.265** to match the local CreateVC development instance.
+
+1. Copy `dev.local.properties.example` to **`dev.local.properties`**.
+2. Set `modpackDir` to your instance's **`minecraft`** directory (the directory
+   containing `mods/`, not `mods/` itself).
+3. Prepare or launch:
+
+```sh
+# Convenience launcher automatically selects an installed JDK 21 on Linux:
+bash tools/dev-client.sh
+# Or, with Microsoft sign-in for an online-mode server:
+bash tools/dev-client.sh --auth
+
+# Build and prepare without opening Minecraft:
+bash ./gradlew installModpackBuild
+
+# Build, refresh the pack snapshot, and launch Minecraft:
+bash ./gradlew runModpackClient
+
+# For an online-mode test server (interactive Microsoft sign-in on first use):
+bash ./gradlew runModpackClientAuth
+```
+
+Alternatively pass `-PmodpackDir="/path/to/minecraft"` or set
+`ASTRONAUTICS_MODPACK_DIR`.
+
+The sandbox is **`run/modpack-client/`**:
+
+- Copies active `*.jar` files only; disabled/duplicate suffixes stay disabled.
+- Excludes **all old Astronautics JARs by mod ID**, even renamed files.
+- Installs the current build, including its embedded dependencies.
+- Seeds configs, default configs, KubeJS, coremods, global datapacks, resource
+  packs, shader packs, FancyMenu assets, and client options.
+- Preserves sandbox settings on subsequent launches. Newly added source config
+  files are seeded, but existing sandbox configs are not overwritten.
+- Refreshes changed pack JARs and removes only unchanged, previously managed
+  stale JARs. Conflicting local modifications stop preparation rather than being
+  overwritten.
+- Does **not** copy worlds, server lists, launcher accounts, or updater state.
+- Never edits the original Prism instance or its old Astronautics JAR.
+- Disables PackUpdater checks via a JVM property only for development runs,
+  so remote pack updates cannot replace the build being tested.
+
+The regular run uses an offline development profile. Use the authenticated run
+for an online-mode server; complete sign-in yourself when prompted. Do not run
+both clients simultaneously against the same sandbox.
+
+Create a disposable single-player world or connect to a compatible test server
+using Multiplayer → Direct Connection. This is a **client modpack environment**,
+not a copy of a remote server's world, plugins, or server-only configuration.
+The dependency-only `runServer` is not a full modpack server.
+
+The sandbox can contain private configuration, so `run/`, `build/`,
+`dev.local.properties`, and tool caches are gitignored. Never commit or upload
+the local pack. To reset a particular sandbox config, move that file out of
+`run/modpack-client/config/` and prepare again.
+
+## Data packs and regression coverage
+
+Galaxy definitions live under `data/<namespace>/astronautics/galaxies/`.
+Patches apply by ascending priority; at equal priority, replacements run before
+merges, then resource path provides a deterministic tie-breaker. Invalid merge
+data is logged while retaining the previous catalog.
+
+JUnit covers patch ordering/merging and coordinate precision/grid boundaries.
+Python tests cover safe pack staging, old-mod exclusion, configuration
+preservation, and development-JAR replacement.

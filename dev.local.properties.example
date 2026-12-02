@@ -1,0 +1,3 @@
+# Copy this file to dev.local.properties (gitignored).
+# Point to the Minecraft directory, not the Prism instance directory or mods/.
+modpackDir=/absolute/path/to/PrismLauncher/instances/YourInstance/minecraft
