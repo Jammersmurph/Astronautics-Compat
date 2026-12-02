@@ -1,9 +1,9 @@
 name: Build addon
 on:
   push:
-    branches: [main, dev, addon]
+    branches: [main, dev]
   pull_request:
-    branches: [main, dev, addon]
+    branches: [main, dev]
 permissions:
   contents: read
 jobs:

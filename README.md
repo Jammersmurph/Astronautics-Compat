@@ -27,7 +27,9 @@ Remove the custom Astronautics 0.4.x fork JAR before using this addon.
 
 ## Status
 
-Ported from the compatibility work on `dev`. Compilation is **not** full in-game
+Replaces the former mod-fork codebase on `main`; there is no separate addon branch.
+The former mod work is preserved on `archive/fork-dev` and `archive/fork-main`.
+Compilation is **not** full in-game
 validation; see `TESTING.md`. Missing required mixin hooks fail loudly.
 Only official Astronautics 0.3 is supported.
 
@@ -40,7 +42,7 @@ python3 -m unittest discover -s tools/tests -v
 
 Output: `build/release/astronautics-compat-0.1.0.jar`. No dependency JARs,
 upstream classes, or upstream assets are embedded. `main` publishes stable
-releases; `dev` and `addon` publish prereleases with JAR + `SHA256SUMS`.
+releases; `dev` publishes prereleases with JAR + `SHA256SUMS`.
 
 ## Isolated full-pack test
 
