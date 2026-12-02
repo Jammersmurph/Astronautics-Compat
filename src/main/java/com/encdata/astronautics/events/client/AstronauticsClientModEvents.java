@@ -1,16 +1,17 @@
 package com.encdata.astronautics.events.client;
 
 import com.encdata.astronautics.Astronautics;
-import com.encdata.astronautics.client.SpaceSuitArmorModel;
+import com.encdata.astronautics.client.BottomShaftRenderer;
 import com.encdata.astronautics.client.CelestialRenderEvents;
+import com.encdata.astronautics.client.SpaceSuitArmorModel;
 import com.encdata.astronautics.client.compat.PlayerTiltCompat;
 import com.encdata.astronautics.client.particles.ThrusterFlameParticle;
 import com.encdata.astronautics.client.particles.ThrusterSmokeParticle;
 import com.encdata.astronautics.client.ponder.AstronauticsPonderPlugin;
 import com.encdata.astronautics.client.screens.OxygenDistributorScreen;
+import com.encdata.astronautics.client.screens.ShipComputerScreen;
 import com.encdata.astronautics.content.blocks.center_of_mass_core.client.CenterOfMassCoreRenderer;
 import com.encdata.astronautics.content.blocks.oxygen_compressor.client.OxygenCompressorScreen;
-import com.encdata.astronautics.client.screens.ShipComputerScreen;
 import com.encdata.astronautics.registry.AstronauticsBlockEntities;
 import com.encdata.astronautics.registry.AstronauticsBlocks;
 import com.encdata.astronautics.registry.AstronauticsMenus;
@@ -45,6 +46,10 @@ public final class AstronauticsClientModEvents {
 
     @SubscribeEvent
     public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(AstronauticsBlockEntities.OXYGEN_COMPRESSOR.get(),
+                BottomShaftRenderer::new);
+        event.registerBlockEntityRenderer(AstronauticsBlockEntities.OXYGEN_DISTRIBUTOR.get(),
+                BottomShaftRenderer::new);
         event.registerBlockEntityRenderer(AstronauticsBlockEntities.CENTER_OF_MASS_CORE.get(),
                 CenterOfMassCoreRenderer::new);
     }

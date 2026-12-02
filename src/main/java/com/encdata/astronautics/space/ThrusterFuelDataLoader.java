@@ -7,15 +7,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.material.FlowingFluid;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class ThrusterFuelDataLoader extends SimpleJsonResourceReloadListener {
     private static final String FUEL_DIRECTORY = "astronautics/fuels";
     private static final Gson GSON = new Gson();
-    private static final Map<ResourceLocation, ThrusterFuelData> FUELS = new ConcurrentHashMap<>();
+    private static volatile Map<ResourceLocation, ThrusterFuelData> fuels = Map.of();
     private static volatile boolean reloadComplete;
     public static final ThrusterFuelDataLoader INSTANCE = new ThrusterFuelDataLoader();
 
@@ -24,11 +25,19 @@ public final class ThrusterFuelDataLoader extends SimpleJsonResourceReloadListen
     }
 
     public static ThrusterFuelData get(ResourceLocation fluid) {
-        return FUELS.getOrDefault(fluid, ThrusterFuelData.DEFAULT);
+        if (fluid == null) return ThrusterFuelData.DEFAULT;
+        ResourceLocation still = stillFluid(fluid);
+        ThrusterFuelData explicit = fuels.get(still);
+        if (explicit != null) return explicit;
+        ThrusterFuelData compatible = PropulsionFuelCompatibility.get(still);
+        return compatible != null ? compatible : ThrusterFuelData.DEFAULT;
     }
 
     public static boolean isFuel(ResourceLocation fluid) {
-        return FUELS.containsKey(fluid) || (!reloadComplete && isBuiltInFuel(fluid));
+        if (fluid == null) return false;
+        ResourceLocation still = stillFluid(fluid);
+        return fuels.containsKey(still) || (!reloadComplete && isBuiltInFuel(still))
+                || PropulsionFuelCompatibility.get(still) != null;
     }
 
     @Override
@@ -53,8 +62,7 @@ public final class ThrusterFuelDataLoader extends SimpleJsonResourceReloadListen
                 Astronautics.LOGGER.error("Could not load thruster fuel {}", entry.getKey(), exception);
             }
         }
-        FUELS.clear();
-        FUELS.putAll(loaded);
+        fuels = Map.copyOf(loaded);
         reloadComplete = true;
         Astronautics.LOGGER.info("Loaded {} Astronautics thruster fuels", loaded.size());
     }
@@ -70,11 +78,20 @@ public final class ThrusterFuelDataLoader extends SimpleJsonResourceReloadListen
     }
 
     private static boolean isBuiltInFuel(ResourceLocation fluid) {
+        if (ResourceLocation.withDefaultNamespace("lava").equals(fluid)) return true;
         if (fluid == null || !fluid.getNamespace().equals(Astronautics.MOD_ID)) return false;
         return switch (fluid.getPath()) {
             case "bioethanol", "methanol", "gasoline", "kerosene", "hydrogen" -> true;
             default -> false;
         };
+    }
+
+    private static ResourceLocation stillFluid(ResourceLocation id) {
+        if (id != null && BuiltInRegistries.FLUID.containsKey(id)
+                && BuiltInRegistries.FLUID.get(id) instanceof FlowingFluid flowing) {
+            return BuiltInRegistries.FLUID.getKey(flowing.getSource());
+        }
+        return id;
     }
 
     @Override

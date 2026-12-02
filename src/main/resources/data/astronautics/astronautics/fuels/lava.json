@@ -1,0 +1,9 @@
+{
+  "fluid": "minecraft:lava",
+  "efficiency": 0.35,
+  "thrust_multiplier": 0.45,
+  "fuel_consumption": 12,
+  "required_thruster_tier": 1,
+  "max_acceleration": 8.0,
+  "max_speed": 40.0
+}

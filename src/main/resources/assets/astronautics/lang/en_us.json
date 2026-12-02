@@ -78,7 +78,6 @@
   "gui.astronautics.oxygen.fluid_amount": "%s / %s mB",
   "gui.astronautics.oxygen.item_amount": "%s / %s",
   "gui.astronautics.oxygen.buffer": "O2: %s / %s mB",
-  "gui.astronautics.oxygen.pipe_supply": "Supply oxygen via Create pipes.",
   "gui.astronautics.oxygen_distributor.suit": "Suit Tank",
   "fluid_type.astronautics.bioethanol": "Bioethanol",
   "block.astronautics.bioethanol": "Bioethanol",

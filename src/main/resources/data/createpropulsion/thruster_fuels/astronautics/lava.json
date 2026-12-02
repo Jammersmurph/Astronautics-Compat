@@ -1,0 +1,5 @@
+{
+  "fluid": "minecraft:lava",
+  "thrust_multiplier": 0.6,
+  "consumption_multiplier": 2.785714286
+}

@@ -30,6 +30,6 @@ public final class OxygenDistributorScreen extends OxygenMachineScreen<OxygenDis
 
     @Override
     protected Component secondaryText() {
-        return Component.translatable("gui.astronautics.oxygen.pipe_supply");
+        return Component.translatable("gui.astronautics.oxygen.buffer", menu.oxygen(), OxygenFluidStorage.CAPACITY);
     }
 }

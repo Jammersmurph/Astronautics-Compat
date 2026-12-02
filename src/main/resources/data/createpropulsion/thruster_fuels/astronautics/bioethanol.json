@@ -1,0 +1,6 @@
+{
+  "fluid": "astronautics:bioethanol",
+  "thrust_multiplier": 0.733333333,
+  "consumption_multiplier": 1.805555556,
+  "required_mod": "astronautics"
+}

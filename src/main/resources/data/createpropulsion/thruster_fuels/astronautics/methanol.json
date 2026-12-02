@@ -1,0 +1,6 @@
+{
+  "fluid": "astronautics:methanol",
+  "thrust_multiplier": 0.6,
+  "consumption_multiplier": 2.785714286,
+  "required_mod": "astronautics"
+}

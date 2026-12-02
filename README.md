@@ -132,6 +132,14 @@ The sandbox can contain private configuration, so `run/`, `build/`,
 the local pack. To reset a particular sandbox config, move that file out of
 `run/modpack-client/config/` and prepare again.
 
+## Re-entry damage
+
+Re-entry heat damage is controlled by `disable_reentry_damage` in
+`config/astronautics-server.toml`. It defaults to `false`; set it to `true` to
+stop re-entry from destroying unshielded ship blocks. Heating effects, warning
+messages, and ordinary fall damage remain active. The setting applies when the
+world/server loads.
+
 ## Oxygen and Create compatibility
 
 - **Oxygen Distributor:** feed oxygen directly through Create pipes (8,000 mB
@@ -154,11 +162,49 @@ the local pack. To reset a particular sandbox config, move that file out of
   interaction. Sneak-right-click picks them up with oxygen/fuel, compressor items,
   and ship-computer settings preserved. Claims/break protection events are honored.
   Kinetic networks and old world coordinates are deliberately not carried over.
+- Both oxygen machines show a rotating Create shaft connector on their bottom
+  power-input face.
 
 For in-game testing, pipe the Electrolyzer into each machine, power the compressor,
 and check an empty tank, a partial tank, and a partial suit chestplate. Verify that
 water is rejected and that wrench pickup/replacement retains the stored contents
 without dropping a second copy of the compressor item.
+
+### Backpack jetpacks in space
+
+The optional **Create: Storage (FXNT Storage) 1.3.9** compatibility keeps its
+backpack jetpack usable without ground below it in Astronautics space dimensions.
+It also prevents an idle jetpack from switching off existing zero gravity and
+removes its artificial downward target while weightless. Fuel/air consumption,
+upgrade requirements, hover controls, and normal planetary behavior remain
+FXNT's responsibility. The compatibility mixin is disabled when FXNT is absent.
+
+To use one with a sealed space suit, wear the backpack in its supported Curios
+slot rather than replacing the suit chestplate. A jetpack is propulsion, not
+vacuum life support.
+
+### Propulsion and thruster fuels
+
+Both Astronautics thrusters accept **lava**, including flowing lava, as a
+low-efficiency fuel without requiring Propulsion.
+
+With **Create Propulsion: Simulated 2.0** installed, its registered **liquid**
+thruster fuels also work in Astronautics: turpentine, supported diesel/gasoline
+variants, and other fuels enabled through Propulsion's configuration, datapacks,
+or KubeJS. The optional bridge reads Propulsion's live public API rather than
+maintaining a separate hardcoded list. Explicit Astronautics fuel definitions take
+precedence. Propulsion multipliers are normalized against Astronautics kerosene;
+the mods retain their own base thrust and consumption rates.
+
+Reciprocal Propulsion fuel definitions allow Astronautics' five fuels and lava
+in Propulsion liquid thrusters. Propulsion's existing Astronautics force-group
+integration is retained and extended to dynamic space-grid dimensions; forces
+are not applied a second time. Atmospheric pressure continues through Sable's
+existing dimension-physics integration.
+
+Solid fuel items still belong in Propulsion's solid-fuel thrusters, not in
+Astronautics' pipe-fed fluid tanks. Neither optional compatibility requires
+bundling FXNT Storage or Propulsion into the Astronautics JAR.
 
 ## Data packs and regression coverage
 

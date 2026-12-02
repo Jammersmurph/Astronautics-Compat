@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "astronautics:bioethanol",
+    "astronautics:gasoline",
+    "astronautics:hydrogen",
+    "astronautics:kerosene",
+    "astronautics:methanol",
+    "minecraft:lava"
+  ]
+}

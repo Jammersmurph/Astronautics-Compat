@@ -24,6 +24,12 @@ public final class AstronauticsMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.equals("com.encdata.astronautics.mixin.PropulsionSpaceForceMixin")) {
+            return FMLLoader.getLoadingModList().getModFileById("createpropulsion") != null;
+        }
+        if (mixinClassName.equals("com.encdata.astronautics.mixin.FxntJetpackSpaceMixin")) {
+            return FMLLoader.getLoadingModList().getModFileById("fxntstorage") != null;
+        }
         if (mixinClassName.equals(DASH_PANELS_MIXIN)) {
             return FMLLoader.getLoadingModList().getModFileById(DASH_PANELS_MOD_ID) != null;
         }
