@@ -2,7 +2,6 @@ package com.encdata.astronautics.content.misc;
 
 import com.encdata.astronautics.content.blocks.atmospheric_control.AtmosphericControlUnitBlockEntity;
 import com.encdata.astronautics.registry.AstronauticsBlocks;
-import com.encdata.astronautics.registry.AstronauticsItems;
 import com.encdata.astronautics.registry.AstronauticsMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,8 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class OxygenDistributorMenu extends AbstractContainerMenu {
-    private static final int MACHINE_SLOT = 0;
-    private static final int PLAYER_INVENTORY_START = 1;
+    private static final int HOTBAR_START = 27;
     private final AtmosphericControlUnitBlockEntity distributor;
     private final DataSlot oxygenData;
 
@@ -26,12 +24,6 @@ public final class OxygenDistributorMenu extends AbstractContainerMenu {
     public OxygenDistributorMenu(int id, Inventory inventory, AtmosphericControlUnitBlockEntity distributor) {
         super(AstronauticsMenus.OXYGEN_DISTRIBUTOR.get(), id);
         this.distributor = distributor;
-        addSlot(new Slot(distributor, MACHINE_SLOT, 26, 38) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return stack.is(AstronauticsItems.OXYGEN_TANK.get());
-            }
-        });
         oxygenData = addDataSlot(DataSlot.standalone());
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
@@ -47,7 +39,7 @@ public final class OxygenDistributorMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (distributor.getLevel() != null && !distributor.getLevel().isClientSide) {
-            oxygenData.set(OxygenStorage.get(distributor.oxygenTank()));
+            oxygenData.set(distributor.oxygenAmount());
         }
         super.broadcastChanges();
     }
@@ -68,10 +60,9 @@ public final class OxygenDistributorMenu extends AbstractContainerMenu {
 
         ItemStack source = slot.getItem();
         ItemStack copy = source.copy();
-        boolean moved = index == MACHINE_SLOT
-                ? moveItemStackTo(source, PLAYER_INVENTORY_START, slots.size(), true)
-                : source.is(AstronauticsItems.OXYGEN_TANK.get())
-                        && moveItemStackTo(source, MACHINE_SLOT, PLAYER_INVENTORY_START, false);
+        boolean moved = index < HOTBAR_START
+                ? moveItemStackTo(source, HOTBAR_START, slots.size(), false)
+                : moveItemStackTo(source, 0, HOTBAR_START, false);
         if (!moved) return ItemStack.EMPTY;
 
         if (source.isEmpty()) slot.set(ItemStack.EMPTY);

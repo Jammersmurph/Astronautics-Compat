@@ -38,7 +38,10 @@ neoForge {
         }
     }
 
-    addModdingDependenciesTo sourceSets.test
+    unitTest {
+        enable()
+        testedMod = mods.astronautics
+    }
 }
 
 sourceSets.main.resources.srcDir('src/generated/resources')
@@ -110,6 +113,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    maxHeapSize = '2G'
 }
 
 tasks.named('processResources', ProcessResources).configure {

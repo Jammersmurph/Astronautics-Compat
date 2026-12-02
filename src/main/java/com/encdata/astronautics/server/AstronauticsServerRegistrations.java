@@ -17,6 +17,9 @@ public final class AstronauticsServerRegistrations {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
+                AstronauticsBlockEntities.OXYGEN_COMPRESSOR.get(),
+                (be, side) -> be.getOxygenHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
                 AstronauticsBlockEntities.THRUSTER.get(),
                 (be, side) -> be.getFuelHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,

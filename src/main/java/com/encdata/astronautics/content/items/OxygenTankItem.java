@@ -54,7 +54,7 @@ public final class OxygenTankItem extends Item {
             if (transferred > 0) {
                 OxygenStorage.insert(chest, transferred, OxygenStorage.SUIT_CAPACITY);
                 if (OxygenStorage.get(tank) == 0) {
-                    player.setItemInHand(hand, new ItemStack(AstronauticsItems.EMPTY_OXYGEN_TANK.get()));
+                    player.setItemInHand(hand, tank.transmuteCopy(AstronauticsItems.EMPTY_OXYGEN_TANK.get(), 1));
                     tank = player.getItemInHand(hand);
                 }
                 player.displayClientMessage(Component.translatable("message.astronautics.tank.filled_suit"), true);

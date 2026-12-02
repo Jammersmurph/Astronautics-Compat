@@ -21,13 +21,17 @@ public abstract class OxygenMachineScreen<M extends AbstractContainerMenu> exten
 
     protected abstract Component progressText();
 
+    protected boolean hasMachineSlot() { return true; }
+
+    protected Component secondaryText() { return Component.empty(); }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
         GuiRenderer.renderWindow(graphics, x, y, imageWidth, imageHeight, GuiTheme.MINECRAFT);
         GuiRenderer.renderMachinePanel(graphics, x + 7, y + 19, 162, 61, GuiTheme.MINECRAFT);
-        GuiRenderer.renderSlot(graphics, x + 25, y + 37, GuiTheme.MINECRAFT);
+        if (hasMachineSlot()) GuiRenderer.renderSlot(graphics, x + 25, y + 37, GuiTheme.MINECRAFT);
         GuiRenderer.renderPlayerInventorySlots(graphics, x, y, GuiTheme.MINECRAFT);
         GuiRenderer.renderProgressBar(graphics, x + 76, y + 48, progress(), progressCapacity(), GuiTheme.MINECRAFT);
     }
@@ -36,6 +40,7 @@ public abstract class OxygenMachineScreen<M extends AbstractContainerMenu> exten
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 9, 8, 0xFF404040, false);
         graphics.drawString(font, progressText(), 76, 39, 0xFF404040, false);
+        graphics.drawString(font, secondaryText(), 12, 65, 0xFF404040, false);
         graphics.drawString(font, Component.translatable("container.inventory"), 9, 82, 0xFF404040, false);
     }
 }

@@ -132,6 +132,34 @@ The sandbox can contain private configuration, so `run/`, `build/`,
 the local pack. To reset a particular sandbox config, move that file out of
 `run/modpack-client/config/` and prepare again.
 
+## Oxygen and Create compatibility
+
+- **Oxygen Distributor:** feed oxygen directly through Create pipes (8,000 mB
+  internal buffer). No portable tank slot is needed. Rotational power is still
+  required to supply sealed rooms; existing breathing/room consumption is unchanged.
+- **Oxygen Compressor:** pipe in oxygen and provide rotational power. Insert an
+  empty/partially filled oxygen tank or a space-suit chestplate to refill it.
+  It transfers **10 mB/tick**, with **1 mB = 1 item oxygen unit**, stopping when
+  the item is full or the buffer runs out. It works in any dimension.
+- **No oxygen generation:** the compressor no longer extracts oxygen from the
+  atmosphere. Use **Create: Deep Seas' Electrolyzer** for survival oxygen production.
+- Both Astronautics oxygen and **`create_submarine:oxygen`** are accepted directly,
+  including topping up one with the other in either machine. Both belong to the
+  shared **`c:oxygen`** fluid tag, also recognized by Deep Seas. Deep Seas remains
+  optional at load time; compatibility requires no conversion recipe or extra JAR.
+- Existing distributor tanks migrate their remaining oxygen into the fluid
+  buffer and return the empty container beside the block. Compressor item contents
+  persist, but old atmospheric-compression progress no longer creates free oxygen.
+- **Wrench support:** all six functional block types support Create wrench
+  interaction. Sneak-right-click picks them up with oxygen/fuel, compressor items,
+  and ship-computer settings preserved. Claims/break protection events are honored.
+  Kinetic networks and old world coordinates are deliberately not carried over.
+
+For in-game testing, pipe the Electrolyzer into each machine, power the compressor,
+and check an empty tank, a partial tank, and a partial suit chestplate. Verify that
+water is rejected and that wrench pickup/replacement retains the stored contents
+without dropping a second copy of the compressor item.
+
 ## Data packs and regression coverage
 
 Galaxy definitions live under `data/<namespace>/astronautics/galaxies/`.

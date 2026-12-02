@@ -1,5 +1,6 @@
 package com.encdata.astronautics.content.blocks.center_of_mass_core;
 
+import com.encdata.astronautics.content.misc.WrenchableMachine;
 import com.encdata.astronautics.registry.AstronauticsBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class CenterOfMassCoreBlock extends Block implements EntityBlock {
+public final class CenterOfMassCoreBlock extends Block implements EntityBlock, WrenchableMachine {
     public static final MapCodec<CenterOfMassCoreBlock> CODEC = simpleCodec(CenterOfMassCoreBlock::new);
 
     public CenterOfMassCoreBlock(Properties properties) {

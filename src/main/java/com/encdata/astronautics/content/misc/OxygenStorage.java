@@ -1,5 +1,6 @@
 package com.encdata.astronautics.content.misc;
 
+import com.encdata.astronautics.registry.AstronauticsItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -14,9 +15,21 @@ public final class OxygenStorage {
 
     private OxygenStorage() {}
 
+    public static int capacity(ItemStack stack) {
+        if (stack.is(AstronauticsItems.EMPTY_OXYGEN_TANK.get())
+                || stack.is(AstronauticsItems.OXYGEN_TANK.get())) return TANK_CAPACITY;
+        if (stack.is(AstronauticsItems.SPACE_SUIT_CHESTPLATE.get())) return SUIT_CAPACITY;
+        return 0;
+    }
+
+    public static boolean canRefill(ItemStack stack) {
+        int capacity = capacity(stack);
+        return capacity > 0 && get(stack) < capacity;
+    }
+
     public static int get(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
-                .getInt(OXYGEN_COMPONENT_KEY);
+        return Math.max(0, stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
+                .getInt(OXYGEN_COMPONENT_KEY));
     }
 
     public static int barWidth(ItemStack stack, int capacity) {

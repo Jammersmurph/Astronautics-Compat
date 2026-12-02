@@ -1,8 +1,9 @@
 package com.encdata.astronautics.content.blocks.atmospheric_control;
 
 import com.encdata.astronautics.content.misc.OxygenDistributorMenu;
+import com.encdata.astronautics.content.misc.WrenchableMachine;
+import com.encdata.astronautics.content.misc.MachineWrenchPickup;
 import com.encdata.astronautics.registry.AstronauticsBlockEntities;
-import com.encdata.astronautics.registry.AstronauticsItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,9 +33,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.Containers;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
-public final class AtmosphericControlUnitBlock extends KineticBlock implements EntityBlock {
+public final class AtmosphericControlUnitBlock extends KineticBlock implements EntityBlock, WrenchableMachine {
     public static final MapCodec<AtmosphericControlUnitBlock> CODEC = simpleCodec(AtmosphericControlUnitBlock::new);
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
     private static final VoxelShape SHAPE = Shapes.or(
@@ -97,17 +98,10 @@ public final class AtmosphericControlUnitBlock extends KineticBlock implements E
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(AstronauticsItems.OXYGEN_TANK.get())) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
-        }
-        if (level.getBlockEntity(pos) instanceof AtmosphericControlUnitBlockEntity distributor
-                && distributor.insertOxygenTank(stack) && !player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-        return ItemInteractionResult.CONSUME;
+        if (WrenchableMachine.isWrench(stack)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())
+                ? ItemInteractionResult.sidedSuccess(level.isClientSide)
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -134,7 +128,7 @@ public final class AtmosphericControlUnitBlock extends KineticBlock implements E
                          boolean movedByPiston) {
         if (!state.is(newState.getBlock())
                 && level.getBlockEntity(pos) instanceof AtmosphericControlUnitBlockEntity distributor) {
-            Containers.dropContents(level, pos, distributor);
+            if (!MachineWrenchPickup.isPickingUp(distributor)) distributor.dropLegacyTank();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

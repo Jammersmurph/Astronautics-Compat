@@ -1,7 +1,7 @@
 package com.encdata.astronautics.client.screens;
 
 import com.encdata.astronautics.content.misc.OxygenDistributorMenu;
-import com.encdata.astronautics.content.misc.OxygenStorage;
+import com.encdata.astronautics.content.misc.OxygenFluidStorage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -17,11 +17,19 @@ public final class OxygenDistributorScreen extends OxygenMachineScreen<OxygenDis
 
     @Override
     protected int progressCapacity() {
-        return OxygenStorage.TANK_CAPACITY;
+        return OxygenFluidStorage.CAPACITY;
     }
 
     @Override
     protected Component progressText() {
-        return Component.literal(menu.oxygen() + " / " + OxygenStorage.TANK_CAPACITY + " mB");
+        return Component.translatable("gui.astronautics.oxygen.fluid_amount", menu.oxygen(), OxygenFluidStorage.CAPACITY);
+    }
+
+    @Override
+    protected boolean hasMachineSlot() { return false; }
+
+    @Override
+    protected Component secondaryText() {
+        return Component.translatable("gui.astronautics.oxygen.pipe_supply");
     }
 }

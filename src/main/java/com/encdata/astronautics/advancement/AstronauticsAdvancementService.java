@@ -86,7 +86,7 @@ public final class AstronauticsAdvancementService {
         BlockPos max = center.offset(OUTPOST_SCAN_RADIUS, OUTPOST_SCAN_RADIUS, OUTPOST_SCAN_RADIUS);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             if (!(level.getBlockEntity(pos) instanceof AtmosphericControlUnitBlockEntity distributor)
-                    || !distributor.isPowered() || distributor.oxygenTank().isEmpty()) continue;
+                    || !distributor.isPowered() || distributor.oxygenAmount() <= 0) continue;
             return true;
         }
         return false;

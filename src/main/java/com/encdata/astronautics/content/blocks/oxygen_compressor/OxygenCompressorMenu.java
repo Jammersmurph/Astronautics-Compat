@@ -1,7 +1,7 @@
 package com.encdata.astronautics.content.blocks.oxygen_compressor;
 
 import com.encdata.astronautics.registry.AstronauticsBlocks;
-import com.encdata.astronautics.registry.AstronauticsItems;
+import com.encdata.astronautics.content.misc.OxygenStorage;
 import com.encdata.astronautics.registry.AstronauticsMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,6 +17,8 @@ public final class OxygenCompressorMenu extends AbstractContainerMenu {
     private static final int PLAYER_INVENTORY_START = 1;
     private final OxygenCompressorBlockEntity compressor;
     private final DataSlot progressData;
+    private final DataSlot fluidData;
+    private final DataSlot capacityData;
 
     public OxygenCompressorMenu(int id, Inventory inventory, FriendlyByteBuf buffer) {
         this(id, inventory, resolve(inventory, buffer.readBlockPos()));
@@ -27,10 +29,12 @@ public final class OxygenCompressorMenu extends AbstractContainerMenu {
         addSlot(new Slot(compressor, MACHINE_SLOT, 26, 38) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(AstronauticsItems.EMPTY_OXYGEN_TANK.get());
+                return OxygenStorage.canRefill(stack);
             }
         });
         progressData = addDataSlot(DataSlot.standalone());
+        fluidData = addDataSlot(DataSlot.standalone());
+        capacityData = addDataSlot(DataSlot.standalone());
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, column + row * 9 + 9,
@@ -46,6 +50,8 @@ public final class OxygenCompressorMenu extends AbstractContainerMenu {
     public void broadcastChanges() {
         if (compressor.getLevel() != null && !compressor.getLevel().isClientSide) {
             progressData.set(compressor.progress());
+            fluidData.set(compressor.oxygenAmount());
+            capacityData.set(compressor.itemCapacity());
         }
         super.broadcastChanges();
     }
@@ -53,6 +59,10 @@ public final class OxygenCompressorMenu extends AbstractContainerMenu {
     public int progress() {
         return progressData.get();
     }
+
+    public int oxygen() { return fluidData.get(); }
+
+    public int itemCapacity() { return capacityData.get(); }
 
     @Override
     public boolean stillValid(Player player) {
@@ -70,7 +80,7 @@ public final class OxygenCompressorMenu extends AbstractContainerMenu {
         ItemStack copy = source.copy();
         boolean moved = index == MACHINE_SLOT
                 ? moveItemStackTo(source, PLAYER_INVENTORY_START, slots.size(), true)
-                : source.is(AstronauticsItems.EMPTY_OXYGEN_TANK.get())
+                : OxygenStorage.canRefill(source)
                         && moveItemStackTo(source, MACHINE_SLOT, PLAYER_INVENTORY_START, false);
         if (!moved) {
             return ItemStack.EMPTY;
