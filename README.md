@@ -59,6 +59,11 @@ development dependencies. This preserves the pack's actual Aeronautics, Create,
 Sable, optimization mods, and nested dependencies. NeoForge is pinned to
 **21.1.265** to match the local CreateVC development instance.
 
+The default launcher uses **Prism and normal production-mode NeoForge**, with the
+SDK-built JAR installed into a separate sandbox. This matters: some production
+mods trigger extra Registrate assertions in SDK/development mode, which can leave
+the client stuck behind a loading overlay after registry rollback.
+
 1. Copy `dev.local.properties.example` to **`dev.local.properties`**.
 2. Set `modpackDir` to your instance's **`minecraft`** directory (the directory
    containing `mods/`, not `mods/` itself).
@@ -67,17 +72,17 @@ Sable, optimization mods, and nested dependencies. NeoForge is pinned to
 ```sh
 # Convenience launcher automatically selects an installed JDK 21 on Linux:
 bash tools/dev-client.sh
-# Or, with Microsoft sign-in for an online-mode server:
+# Or, using your existing Prism account for an online-mode server:
 bash tools/dev-client.sh --auth
 
 # Build and prepare without opening Minecraft:
 bash ./gradlew installModpackBuild
 
-# Build, refresh the pack snapshot, and launch Minecraft:
-bash ./gradlew runModpackClient
+# Prepare the separate Prism instance without launching:
+bash ./gradlew preparePrismInstance
 
-# For an online-mode test server (interactive Microsoft sign-in on first use):
-bash ./gradlew runModpackClientAuth
+# Optional SDK-mode debugger run (not production-equivalent):
+bash tools/dev-client.sh --sdk
 ```
 
 Alternatively pass `-PmodpackDir="/path/to/minecraft"` or set
@@ -87,6 +92,8 @@ The sandbox is **`run/modpack-client/`**:
 
 - Copies active `*.jar` files only; disabled/duplicate suffixes stay disabled.
 - Excludes **all old Astronautics JARs by mod ID**, even renamed files.
+- Excludes **PackUpdater by mod ID**: it is production-only and never copied
+  into the development sandbox. Previously staged, managed copies are removed.
 - Installs the current build, including its embedded dependencies.
 - Seeds configs, default configs, KubeJS, coremods, global datapacks, resource
   packs, shader packs, FancyMenu assets, and client options.
@@ -97,12 +104,23 @@ The sandbox is **`run/modpack-client/`**:
   overwritten.
 - Does **not** copy worlds, server lists, launcher accounts, or updater state.
 - Never edits the original Prism instance or its old Astronautics JAR.
-- Disables PackUpdater checks via a JVM property only for development runs,
-  so remote pack updates cannot replace the build being tested.
+- Also sets `packupdater.skip` as a defensive development-only JVM property.
 
-The regular run uses an offline development profile. Use the authenticated run
-for an online-mode server; complete sign-in yourself when prompted. Do not run
-both clients simultaneously against the same sandbox.
+The regular run uses Prism's offline development profile. Use `--auth` for an
+online-mode server. No account files or tokens are copied: Prism manages login.
+Do not run two clients simultaneously against the same sandbox.
+
+`preparePrismInstance` creates a separate **Astronautics Local Development**
+launcher entry: a symlink named `Astronautics-local-dev` alongside the source
+Prism instance, pointing into `run/prism-instance/`. Its game directory points
+only to `run/modpack-client/`. It copies component/version metadata, **not** the
+production instance configuration or pre-launch commands. All actual sandbox
+data remains under ignored `run/`.
+
+For debugging compatible mods inside the SDK, `runModpackClient` and
+`runModpackClientAuth` remain available (or use `--sdk` / `--sdk --auth`).
+SDK mode changes the runtime environment and may expose third-party development
+assertions; use the default Prism launcher to test real modpack behavior.
 
 Create a disposable single-player world or connect to a compatible test server
 using Multiplayer → Direct Connection. This is a **client modpack environment**,

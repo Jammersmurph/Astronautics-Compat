@@ -2,6 +2,7 @@
 """Prepare an isolated modpack sandbox. Never modifies the source instance."""
 
 import argparse
+import configparser
 import hashlib
 import json
 from pathlib import Path
@@ -17,6 +18,7 @@ PACK_DIRECTORIES = (
 PACK_FILES = ("options.txt",)
 PACK_MANIFEST = ".astronautics-pack.json"
 BUILD_MANIFEST = ".astronautics-build.json"
+EXCLUDED_MOD_IDS = frozenset({"astronautics", "packupdater"})
 
 
 def digest(path):
@@ -52,9 +54,13 @@ def prepare(source, target):
 
     source_mods = {}
     excluded = []
+    excluded_astronautics = []
     for path in sorted((source / "mods").glob("*.jar")):
-        if "astronautics" in mod_ids(path):
+        ids = mod_ids(path)
+        if ids & EXCLUDED_MOD_IDS:
             excluded.append(path.name)
+            if "astronautics" in ids:
+                excluded_astronautics.append(path.name)
         else:
             source_mods[path.name] = path
 
@@ -100,10 +106,11 @@ def prepare(source, target):
             shutil.copy2(source / name, target / name)
 
     (target / PACK_MANIFEST).write_text(json.dumps({
-        "mods": hashes, "excluded_astronautics": excluded,
+        "mods": hashes, "excluded_mods": excluded,
+        "excluded_astronautics": excluded_astronautics,
     }, indent=2) + "\n")
     print(f"Prepared {len(hashes)} pack jars in {target}")
-    print(f"Excluded Astronautics jars: {', '.join(excluded) or '(none)'}")
+    print(f"Excluded old Astronautics / production updater jars: {', '.join(excluded) or '(none)'}")
 
 
 def install(jar, target):
@@ -134,6 +141,65 @@ def install(jar, target):
     print(f"Installed {jar.name}; original Prism instance unchanged")
 
 
+def prepare_prism(source, target, instance, java_home):
+    """Expose the sandbox as a separate Prism instance, without copying accounts."""
+    source, target, instance = source.resolve(), target.resolve(), instance.resolve()
+    metadata = source.parent / "mmc-pack.json"
+    if not metadata.is_file():
+        raise ValueError("Production-mode testing requires a Prism source instance (missing mmc-pack.json)")
+    if not (target / BUILD_MANIFEST).is_file():
+        raise ValueError("Install the development build before preparing Prism")
+    if target == instance or target in instance.parents or instance in target.parents:
+        raise ValueError("Prism instance and game sandbox must be separate directories")
+    if not (java_home / "bin/java").is_file():
+        raise ValueError(f"Missing Java executable in {java_home}")
+
+    instance_id = "Astronautics-local-dev"
+    link = source.parent.parent / instance_id
+    if link.exists() or link.is_symlink():
+        if not link.is_symlink() or link.resolve() != instance:
+            raise ValueError(f"Refusing to overwrite another Prism instance: {link}")
+    marker = instance / ".astronautics-prism.json"
+    if instance.exists() and not marker.is_file():
+        raise ValueError(f"Refusing to overwrite an unmanaged Prism instance: {instance}")
+    game = instance / "minecraft"
+    if game.exists() or game.is_symlink():
+        if not game.is_symlink() or game.resolve() != target:
+            raise ValueError(f"Refusing to overwrite the Prism game directory: {game}")
+
+    instance.mkdir(parents=True, exist_ok=True)
+    marker.write_text(json.dumps({"instance_id": instance_id}) + "\n")
+    shutil.copy2(metadata, instance / "mmc-pack.json")
+    # Do not inherit production pre-launch commands, pack management, or account data.
+    config = configparser.ConfigParser()
+    config.optionxform = str
+    config["General"] = {
+        "ConfigVersion": "1.3",
+        "InstanceType": "OneSix",
+        "name": "Astronautics Local Development",
+        "ManagedPack": "false",
+        "OverrideJavaLocation": "true",
+        "JavaPath": str(java_home / "bin/java"),
+        "OverrideMemory": "true",
+        "MinMemAlloc": "1024",
+        "MaxMemAlloc": "6144",
+        "OverrideJavaArgs": "true",
+        "JvmArgs": "-Dpackupdater.skip=true",
+        "OverrideCommands": "true",
+        "PreLaunchCommand": "",
+        "WrapperCommand": "",
+        "PostExitCommand": "",
+    }
+    with (instance / "instance.cfg").open("w") as stream:
+        config.write(stream, space_around_delimiters=False)
+    if not game.is_symlink():
+        game.symlink_to(target, target_is_directory=True)
+    if not link.is_symlink():
+        link.symlink_to(instance, target_is_directory=True)
+    (instance / ".instance-id").write_text(instance_id + "\n")
+    print(f"Prepared Prism instance {instance_id}: {link} -> {instance}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -143,12 +209,19 @@ def main():
     installation = commands.add_parser("install")
     installation.add_argument("--jar", type=Path, required=True)
     installation.add_argument("--target", type=Path, required=True)
+    prism = commands.add_parser("prism")
+    prism.add_argument("--source", type=Path, required=True)
+    prism.add_argument("--target", type=Path, required=True)
+    prism.add_argument("--instance", type=Path, required=True)
+    prism.add_argument("--java-home", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "prepare":
             prepare(args.source, args.target)
-        else:
+        elif args.command == "install":
             install(args.jar, args.target)
+        else:
+            prepare_prism(args.source, args.target, args.instance, args.java_home)
     except (ValueError, OSError, zipfile.BadZipFile) as error:
         parser.exit(1, f"{error}\n")
 

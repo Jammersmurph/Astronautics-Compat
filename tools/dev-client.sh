@@ -25,11 +25,29 @@ else
     fi
 fi
 
-task=runModpackClient
-if [[ "${1:-}" == --auth ]]; then
-    task=runModpackClientAuth
+authenticated=false
+sdk=false
+while [[ "${1:-}" == --auth || "${1:-}" == --sdk ]]; do
+    case "$1" in
+        --auth) authenticated=true ;;
+        --sdk) sdk=true ;;
+    esac
     shift
-fi
+done
 
 cd -- "$root"
-exec bash ./gradlew --no-daemon "$task" "$@"
+if [[ "$sdk" == true ]]; then
+    task=runModpackClient
+    if [[ "$authenticated" == true ]]; then task=runModpackClientAuth; fi
+    exec bash ./gradlew --no-daemon "$task" "$@"
+fi
+
+if ! command -v prismlauncher >/dev/null 2>&1; then
+    echo "Install Prism Launcher for production-mode pack testing, or use --sdk for SDK debugging." >&2
+    exit 1
+fi
+bash ./gradlew --no-daemon preparePrismInstance "$@"
+instance="$(< run/prism-instance/.instance-id)"
+args=(--launch "$instance")
+if [[ "$authenticated" == false ]]; then args+=(--offline Dev); fi
+exec prismlauncher "${args[@]}"
